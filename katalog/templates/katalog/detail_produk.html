@@ -1,0 +1,111 @@
+{% extends "katalog/base.html" %}
+{% load static %}
+{% block title %}{{ product.name }} — NovaTech Store{% endblock %}
+
+{% block extra_style %}
+<style>
+  .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); text-decoration: none; font-size: 0.85rem; margin-bottom: 2rem; transition: color 0.2s; }
+  .back-link:hover { color: var(--pink-light); }
+  .product-detail { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; margin-bottom: 3rem; }
+  @media (max-width: 768px) { .product-detail { grid-template-columns: 1fr; } }
+  .product-visual {
+    padding: 2rem; position: relative; overflow: hidden;
+    min-height: 300px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1rem;
+  }
+  .product-visual::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, var(--pink-subtle) 0%, transparent 70%);
+    border-radius: var(--radius);
+  }
+  .detail-img {
+    width: 100%; max-height: 300px; object-fit: cover;
+    border-radius: 12px; display: block; position: relative; z-index: 1;
+  }
+  .detail-img-fallback {
+    font-size: 8rem; line-height: 1; position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 200px;
+  }
+  .product-category-chip { display: inline-block; background: var(--pink-subtle); border: 1px solid rgba(255,45,120,0.3); color: var(--pink-light); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; position: relative; z-index: 1; }
+  .product-info { padding: 2rem; }
+  .product-name { font-size: 2rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.8rem; }
+  .product-rating { display: flex; align-items: center; gap: 8px; margin-bottom: 1.2rem; }
+  .stars { color: #ffb347; font-size: 1.1rem; }
+  .product-price { font-family: 'Space Mono', monospace; font-size: 2rem; font-weight: 700; background: linear-gradient(135deg, #ff2d78, #ff9ed2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1.5rem; }
+  .product-desc { color: var(--text-muted); line-height: 1.8; font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .specs-box { background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 1.2rem; margin-bottom: 1.5rem; }
+  .specs-title { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--pink); margin-bottom: 0.7rem; }
+  .spec-item { display: flex; gap: 8px; margin-bottom: 4px; font-size: 0.85rem; color: var(--text-muted); }
+  .spec-item::before { content: '✦'; color: var(--pink); font-size: 0.6rem; margin-top: 4px; flex-shrink: 0; }
+  .stock-info { display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; font-size: 0.85rem; color: var(--text-muted); }
+  .stock-dot { width: 8px; height: 8px; border-radius: 50%; background: #00d4aa; box-shadow: 0 0 6px #00d4aa; }
+  .stock-dot.low { background: #ff7043; box-shadow: 0 0 6px #ff7043; }
+  .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+  .related-card { padding: 1rem 1.2rem; text-decoration: none; color: inherit; display: flex; align-items: center; gap: 1rem; }
+  .related-card:hover { transform: translateX(4px); }
+  .related-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+  .related-thumb-fallback { width: 56px; height: 56px; border-radius: 10px; background: var(--pink-subtle); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; flex-shrink: 0; }
+  .related-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 3px; }
+  .related-price { font-size: 0.8rem; color: var(--pink-light); font-family: 'Space Mono', monospace; }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/produk/" class="back-link">← Kembali ke Semua Produk</a>
+
+<div class="product-detail fade-up">
+  <div class="glass-card product-visual">
+    <img src="{% static product.image %}" alt="{{ product.name }}" class="detail-img"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+    <div class="detail-img-fallback" style="display:none;">{{ product.emoji }}</div>
+    <span class="product-category-chip">{{ product.category }}</span>
+    <span class="badge {% if product.badge == 'New' %}new{% elif product.badge == 'Sale' %}sale{% elif product.badge == 'Limited' %}limited{% elif product.badge == 'Top Rated' %}top{% endif %}">
+      {{ product.badge }}
+    </span>
+  </div>
+
+  <div class="glass-card product-info">
+    <h1 class="product-name">{{ product.name }}</h1>
+    <div class="product-rating">
+      <span class="stars">★★★★★</span>
+      <span style="font-weight:700;">{{ product.rating }}</span>
+      <span style="color:var(--text-dim); font-size:0.8rem;">/ 5.0</span>
+    </div>
+    <div class="product-price">Rp {{ product.price|floatformat:"0" }}</div>
+    <p class="product-desc">{{ product.description }}</p>
+    <div class="specs-box">
+      <div class="specs-title">Spesifikasi</div>
+      {% for spec in product.specs %}
+      <div class="spec-item">{{ spec }}</div>
+      {% endfor %}
+    </div>
+    <div class="stock-info">
+      <div class="stock-dot {% if product.stock < 15 %}low{% endif %}"></div>
+      {% if product.stock < 15 %}Stok menipis — tersisa {{ product.stock }} unit
+      {% else %}Stok tersedia — {{ product.stock }} unit{% endif %}
+    </div>
+    <a href="/produk/" class="btn btn-primary" style="width:100%; justify-content:center;">← Kembali Belanja</a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<section class="fade-up-2">
+  <div class="section-label">— Mungkin Kamu Suka</div>
+  <h2 class="section-title" style="font-size:1.5rem; margin-bottom:1.5rem;">Produk <span class="gradient-text">Lainnya</span></h2>
+  <div class="related-grid">
+    {% for item in related %}
+    <a href="/produk/{{ item.id }}/" class="glass-card related-card">
+      <img src="{% static item.image %}" alt="{{ item.name }}" class="related-thumb"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="related-thumb-fallback" style="display:none;">{{ item.emoji }}</div>
+      <div>
+        <div class="related-name">{{ item.name }}</div>
+        <div class="related-price">Rp {{ item.price|floatformat:"0" }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
